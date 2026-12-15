@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type CollapsibleSectionProps = {
+  id: string;
   title: string;
   index: number;
   defaultOpen?: boolean;
@@ -10,6 +11,7 @@ type CollapsibleSectionProps = {
 };
 
 export function CollapsibleSection({
+  id,
   title,
   index,
   defaultOpen = true,
@@ -17,8 +19,20 @@ export function CollapsibleSection({
 }: CollapsibleSectionProps) {
   const [open, setOpen] = useState(defaultOpen);
 
+  useEffect(() => {
+    const openIfTargeted = () => {
+      if (window.location.hash === `#${id}`) setOpen(true);
+    };
+    openIfTargeted();
+    window.addEventListener("hashchange", openIfTargeted);
+    return () => window.removeEventListener("hashchange", openIfTargeted);
+  }, [id]);
+
   return (
-    <section className="overflow-hidden rounded-3xl border border-white/60 bg-white/55 shadow-lg shadow-indigo-500/10 backdrop-blur-xl transition-shadow duration-300 hover:shadow-xl hover:shadow-violet-600/15">
+    <section
+      id={id}
+      className="scroll-mt-8 overflow-hidden rounded-3xl border border-white/60 bg-white/55 shadow-lg shadow-indigo-500/10 backdrop-blur-xl transition-shadow duration-300 hover:shadow-xl hover:shadow-violet-600/15"
+    >
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

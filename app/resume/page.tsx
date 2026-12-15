@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AuroraBackground } from "@/components/resume/AuroraBackground";
+import { SectionNav } from "@/components/resume/SectionNav";
 import { RESUME_DATA, type ResumeSection } from "@/data/resume";
-import { CollapsibleSection } from "./collapsible-section";
+import { CollapsibleSection } from "./CollapsibleSection";
 
 export const metadata = {
   title: `Resume — ${RESUME_DATA.PERSONAL_INFO.name}`,
@@ -23,6 +25,13 @@ function initials(name: string) {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+}
+
+function sectionId(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
 }
 
 /* ---------- Icons ---------- */
@@ -69,7 +78,7 @@ function ContactLink({ href, label, icon }: { href: string; label: string; icon:
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
-      className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 px-3.5 py-1.5 text-sm text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:text-indigo-700 hover:shadow-md"
+      className="underline inline-flex items-center gap-2 px-3.5 py-1.5 text-sm text-slate-600 transition hover:-translate-y-0.5 hover:text-indigo-700 hover:shadow-md"
     >
       <span className="text-violet-700">{icon}</span>
       {label}
@@ -166,84 +175,69 @@ function SectionBody({ section }: { section: ResumeSection }) {
 
 export default function ResumePage() {
   const { PERSONAL_INFO, SKILLS, SECTIONS } = RESUME_DATA;
+  const navItems = SECTIONS.map((section) => ({
+    id: sectionId(section.TITLE),
+    title: section.TITLE,
+  }));
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-b from-indigo-50 via-slate-100 to-blue-100 font-sans">
-      {/* Aurora background: deep violet radiates from the top-right corner,
-          blending into muted slate blues toward the middle and bottom */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -right-48 -top-48 h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(76,29,149,0.55),rgba(76,29,149,0)_70%)]" />
-        <div className="absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(55,48,163,0.32),transparent_70%)]" />
-        <div className="absolute left-1/4 top-1/3 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.18),transparent_70%)]" />
-        <div className="absolute -bottom-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.28),transparent_70%)]" />
-      </div>
-      {/* Fine grain to fuse the colors together */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20 mix-blend-soft-light"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")`,
-        }}
-      />
+    <div className="relative min-h-screen w-full bg-gradient-to-b from-indigo-50 via-slate-100 to-blue-100 font-sans">
+      <AuroraBackground />
 
-      <div className="relative z-10 mx-auto max-w-3xl px-6 pb-32 pt-14">
-        {/* Personal Information */}
-        <header className="rounded-3xl border border-white/60 bg-white/55 p-8 shadow-xl shadow-indigo-500/10 backdrop-blur-xl">
-          {/* Avatar, Name, Email, Phone, LinkedIn, Github */}
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-to-br from-violet-900 via-violet-800 to-indigo-900 text-3xl font-bold text-white shadow-lg shadow-violet-900/30 ring-4 ring-white/60">
-              {PERSONAL_INFO.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={PERSONAL_INFO.avatar}
-                  alt={PERSONAL_INFO.name}
-                  className="h-full w-full rounded-3xl object-cover"
-                />
-              ) : (
-                initials(PERSONAL_INFO.name)
-              )}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 pb-16 pt-14 lg:flex-row lg:items-start lg:gap-10 lg:px-8 lg:pr-24">
+        <div className="w-full lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:w-80 lg:shrink-0 lg:overflow-y-auto">
+          <div className="rounded-3xl border border-white/60 bg-white/55 p-8 shadow-xl shadow-indigo-500/10 backdrop-blur-xl">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center lg:flex-col lg:items-start">
+              <div className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-to-br from-violet-900 via-violet-800 to-indigo-900 text-3xl font-bold text-white shadow-lg shadow-violet-900/30 ring-4 ring-white/60">
+                {PERSONAL_INFO.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={PERSONAL_INFO.avatar}
+                    alt={PERSONAL_INFO.name}
+                    className="h-full w-full rounded-3xl object-cover"
+                  />
+                ) : (
+                  initials(PERSONAL_INFO.name)
+                )}
+              </div>
+              <div className="min-w-0">
+                <h1 className="mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">
+                  {PERSONAL_INFO.name}
+                </h1>
+                <p className="mt-1 bg-gradient-to-r from-violet-800 to-indigo-900 bg-clip-text font-semibold text-transparent">
+                  {PERSONAL_INFO.role}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <ContactLink href={`mailto:${PERSONAL_INFO.email}`} label={PERSONAL_INFO.email} icon={<MailIcon />} />
+                  <ContactLink
+                    href={`tel:${PERSONAL_INFO.phone.replace(/\s/g, "")}`}
+                    label={PERSONAL_INFO.phone}
+                    icon={<PhoneIcon />}
+                  />
+                  <ContactLink href={PERSONAL_INFO.linkedin} label="LinkedIn" icon={<LinkedInIcon />} />
+                  <ContactLink href={PERSONAL_INFO.github} label="GitHub" icon={<GitHubIcon />} />
+                </div>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-violet-800">
-                Curriculum Vitae
-              </p>
-              <h1 className="mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">
-                {PERSONAL_INFO.name}
-              </h1>
-              <p className="mt-1 bg-gradient-to-r from-violet-800 to-indigo-900 bg-clip-text font-semibold text-transparent">
-                {PERSONAL_INFO.role}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <ContactLink href={`mailto:${PERSONAL_INFO.email}`} label={PERSONAL_INFO.email} icon={<MailIcon />} />
-                <ContactLink
-                  href={`tel:${PERSONAL_INFO.phone.replace(/\s/g, "")}`}
-                  label={PERSONAL_INFO.phone}
-                  icon={<PhoneIcon />}
-                />
-                <ContactLink href={PERSONAL_INFO.linkedin} label="LinkedIn" icon={<LinkedInIcon />} />
-                <ContactLink href={PERSONAL_INFO.github} label="GitHub" icon={<GitHubIcon />} />
+
+            <div className="mt-7 border-t border-indigo-100/80 pt-5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-400">
+                Skills
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SKILLS.map((skill) => (
+                  <SkillChip key={skill} label={skill} />
+                ))}
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Skills */}
-          <div className="mt-7 border-t border-indigo-100/80 pt-5">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-400">
-              Skills
-            </h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {SKILLS.map((skill) => (
-                <SkillChip key={skill} label={skill} />
-              ))}
-            </div>
-          </div>
-        </header>
-
-        {/* Sections */}
-        <main className="mt-10 space-y-5">
+        <div className="min-w-0 flex-1 space-y-5 lg:pb-[55vh]">
           {SECTIONS.map((section, index) => (
             <CollapsibleSection
               key={section.TITLE}
+              id={sectionId(section.TITLE)}
               title={section.TITLE}
               index={index}
               defaultOpen={index < 2}
@@ -251,26 +245,10 @@ export default function ResumePage() {
               <SectionBody section={section} />
             </CollapsibleSection>
           ))}
-        </main>
+        </div>
       </div>
 
-      {/* Navigation */}
-      <nav className="fixed bottom-6 left-1/2 z-20 -translate-x-1/2">
-        <div className="flex items-center gap-1 rounded-full border border-white/60 bg-white/60 p-1.5 shadow-lg shadow-indigo-500/20 backdrop-blur-xl">
-          <Link
-            href="/"
-            className="rounded-full px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-white/80 hover:text-indigo-700"
-          >
-            Home
-          </Link>
-          <Link
-            href="/resume"
-            className="rounded-full bg-gradient-to-r from-violet-800 to-indigo-800 px-4 py-2 text-sm font-medium text-white shadow-md shadow-violet-800/30"
-          >
-            Resume
-          </Link>
-        </div>
-      </nav>
+      <SectionNav items={navItems} />
     </div>
   );
 }
